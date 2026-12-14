@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 
 struct MenuBarMixer: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
 
     var body: some View {
         VStack(spacing: 0) {

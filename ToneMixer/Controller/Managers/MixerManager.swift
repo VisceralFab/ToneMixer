@@ -5,7 +5,7 @@ import CoreAudio
 
 /// Single state shared by the main window and menu-bar panel.
 @MainActor @Observable
-final class MixerModel {
+final class MixerManager {
     private(set) var sources: [AudioSource] = []
     private(set) var selectedID = AudioSource.desktop.id
     private(set) var selectedName = AudioSource.desktop.name

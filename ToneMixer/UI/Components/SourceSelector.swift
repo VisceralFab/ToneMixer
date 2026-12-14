@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SourceSelector: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
     @State private var importing = false
     @State private var choosing = false
 

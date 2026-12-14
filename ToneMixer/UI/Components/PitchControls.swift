@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 struct PitchControls: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
     @AppStorage("tone.pitchSnap") private var snapPitch = false
 
     var body: some View {
@@ -58,7 +58,7 @@ struct PitchControls: View {
 }
 
 struct ReferenceTuningControls: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

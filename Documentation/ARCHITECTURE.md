@@ -1,49 +1,45 @@
 # Architecture
 
-```text
-Main Window / MenuBarExtra
-       ↓           ↓
-       MixerModel (@MainActor, @Observable)
-          ├── ProfileStore (local Codable JSON)
-          ├── SourceDiscovery (AppKit + Core Audio)
-          └── LiveAudioService
-                ├── ProcessTap → private aggregate → HAL IOProc
-                │      ↓
-                │    PCMQueue.c (preallocated SPSC stereo ring buffer)
-                │      ↓
-                │    AVAudioSourceNode
-                └── AVAudioPlayerNode (imported file alternative)
-                       ↓
-                     AudioGraph
-                       ├── AVAudioUnitTimePitch
-                       ├── AVAudioUnitEQ
-                       └── mainMixerNode → physical output
+## Project layout
 
-WidgetKit extension → tonemixer:// deep links → MixerModel.handle
-```
+- `App` composes the window, menu bar, Settings and app delegate.
+- `UI/Screens` contains the three surfaces. `UI/Components` contains their shared SwiftUI and AppKit controls.
+- `Controller/Managers/MixerManager.swift` coordinates sources, mix settings, playback and diagnostics on the main actor.
+- `Entity/Models` owns the data formats, preset recipes and pitch calculations.
+- `Services/Audio/Capture` discovers eligible processes and manages the private Core Audio tap, device aggregate and playback lifecycle.
+- `Services/Audio/Buffering` connects the capture and render callbacks through a bounded stereo PCM buffer.
+- `Services/Audio/Processing` owns the shared pitch, EQ and limiter graph.
+- `Services/Audio/Waveform` separates audio-thread peak collection from UI interpolation.
+- `Services/Storage` keeps named EQ presets and per-source settings in local UserDefaults.
+- `Resources` contains the asset catalog and privacy manifest. `Configuration` contains the build settings, entitlements and Info.plists.
+- `ToneMixerWidgets` remains a separate WidgetKit target. It sends deep links to the app through system actions.
+- `ToneMixerTests` runs Swift Testing against the app module.
 
-## Files and responsibilities
+## Audio thread contract
 
-- `App/` contains the scenes and native application delegate.
-- `Models/` contains the source identity, mix parameters and pitch math, independently testable except the macOS source descriptor.
-- `Services/Audio/` contains HAL discovery, private tap lifecycle, native DSP graph and the callback bridge.
-- `Services/Storage/` persists source settings without a database.
-- `Features/Mixer/` owns state and the main window; `Features/MenuBar/` owns the compact surface; `Features/Shared/` holds reusable controls; `Features/Settings/` contains permission and emergency-stop guidance.
-- `ToneMixerWidgets/` is a separate extension target. It never imports AppKit or the audio service.
-- `Configuration/` contains the entitlements, Info.plists, bridging header and shared build settings.
+Core Audio calls the producer with interleaved or planar stereo Float32 PCM. The producer copies it into preallocated storage and publishes the write index with release ordering. The engine's render callback acquires that index before reading. It publishes the read index after copying so the producer can safely reuse slots. Each cursor has one writer. Diagnostics use relaxed atomics because their values do not publish audio data. The callbacks allocate no buffers and wait on no locks.
 
-## Audio processing
+The buffer holds up to 400 ms and primes at 25 ms plus one render request. The consumer trims excessive backlog, restores silence on unavailable frames, and reprimes after an underrun. The waveform tap writes 120 peak bins per second into a preallocated atomic ring. Each bin carries a sequence tag so a UI snapshot can detect an overwritten slot.
 
-The global tap excludes the HAL object of the host app. A per-app tap includes only the selected source's process object IDs, grouped heuristically by bundle ID. The output engine starts silent first so the host can resolve its own HAL object and avoid feedback; no capture begins until the user presses Start. The tap is private and `mutedWhenTapped`; the IOProc copies PCM into a preallocated C11 ring and zeros the aggregate's own output. The AVAudioSourceNode consumes the PCM and feeds Apple DSP units, then the regular default output. Physical output and aggregate are tied to the same output device, with tap drift compensation. The ring is intentionally bounded; it can drop or pad frames under clock or scheduling stress, so the first prototype is not guaranteed glitch-free or low latency. The target prefill is 25 ms; actual overall delay includes the device and DSP. UI updates only on the main actor. The only `@unchecked Sendable` class wraps a fixed pointer to the audited single-producer/single-consumer C buffer; callbacks hold it alive until teardown. No allocation, locks, UI, recording or logging in the C callbacks.
+Desktop capture excludes ToneMixer's process. Per-app capture uses the selected process IDs. Discovery uses bundle ownership and a bounded Darwin process-info lookup for Safari's WebKit helpers. On stop, Core Audio stops I/O and releases the private aggregate and tap before the playback graph is torn down.
 
-Teardown stops HAL I/O, destroys the callback, aggregate and tap, then stops the DSP graph. Source discovery runs every 0.5 seconds and reconnects when the selected app changes its audio processes. A device or format change stops capture. Direct bundle matches identify apps and conventional helpers. Safari's WebKit helpers are resolved by matching a unique resource coalition through Darwin process info when the OS exposes it.
+Imported files and live input share the same graph. AVAudioUnitTimePitch controls pitch and local tempo. Ten EQ bands shape the signal, with headroom and an Apple peak limiter for overlapping boosts. The waveform follows the output of the effect chain.
 
-## Pitch and EQ
+## Apple frameworks
 
-Cents are authoritative. `1200 * log2(432.0 / 440.0)` is the 432 Hz shortcut, assuming the original is tuned to 440 Hz. The live rate is always 1; changing the speed of a continuously generated external stream would underflow or build unbounded delay. Local playback has source access and can change rate.
+| Framework or module | Responsibility |
+| --- | --- |
+| SwiftUI | App scenes, controls, waveform rendering and widget views |
+| AppKit | macOS integration, running applications, icons and native sliders |
+| Observation | Observable mixer state shared by app surfaces |
+| Core Audio | Process discovery, capture taps, device routing and PCM buffers |
+| AVFAudio | Playback and effect graph |
+| Audio Toolbox | Audio Unit configuration and Core Audio types |
+| Synchronization | Lock-free SPSC cursor publication and atomic waveform bins |
+| Foundation | Persistence, files, timers and URL handling |
+| Darwin | Low-level process attribution and PCM math |
+| Uniform Type Identifiers | Audio file filtering in the importer |
+| WidgetKit and App Intents | Separate widget timeline and quick actions |
+| Testing | Swift-native test cases and expectations |
 
-EQ uses ten one-octave parametric bands and an intensity control. The graph reserves headroom for the largest boost and runs a peak limiter for overlapping boosts. A post-effect tap fills a bounded in-memory history of peaks, and the display interpolates a delayed read head between deliveries. Named EQ presets are stored separately from each source's last mixer settings.
-
-## Distribution
-
-App Sandbox and user-selected-file read permission are enabled. `NSAudioCaptureUsageDescription` explains capture, and audio-input entitlement is included based on public examples. Permission and sandbox behavior require hardware testing. Bundle IDs are placeholders. Widget links avoid the need for App Groups in this initial version. A future AppIntent/control implementation could use shared state and a background-capable host, but would need separate signing and runtime validation. For TestFlight choose a valid team, archive signed Release and complete external beta review.
+The deployment target is macOS 26. The waveform uses the macOS 27 sendable tap API when available and the AVFAudio tap supported on macOS 26 otherwise. Liquid Glass uses the native style directly. The app preserves its existing sandbox and file access entitlements.

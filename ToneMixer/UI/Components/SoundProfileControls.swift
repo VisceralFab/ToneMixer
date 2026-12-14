@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SoundProfileControls: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
     @State private var showingSave = false
     @State private var profileName = ""
     var compact = false

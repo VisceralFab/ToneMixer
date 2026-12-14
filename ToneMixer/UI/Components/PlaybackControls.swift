@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SourceSignal: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -73,7 +73,7 @@ struct SourceSignal: View {
 }
 
 struct MixerPowerButton: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
 
     var body: some View {
         Button(

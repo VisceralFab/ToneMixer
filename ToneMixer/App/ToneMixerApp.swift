@@ -3,7 +3,7 @@ import AppKit
 
 @main @MainActor
 struct ToneMixerApp: App {
-    @State private var mixer = MixerModel()
+    @State private var mixer = MixerManager()
     @NSApplicationDelegateAdaptor(ToneAppDelegate.self) private var appDelegate
 
     var body: some Scene {

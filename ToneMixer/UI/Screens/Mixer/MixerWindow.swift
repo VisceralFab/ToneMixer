@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MixerWindow: View {
-    @Environment(MixerModel.self) private var mixer
+    @Environment(MixerManager.self) private var mixer
 
     var body: some View {
         ScrollView {

@@ -30,7 +30,7 @@ final class LiveAudioService {
             guard rate >= 32_000, rate <= 192_000, let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2) else {
                 throw AudioError(message: "Unsupported stereo sample rate.")
             }
-            let buffer = try RealtimeFIFO(sampleRate: rate)
+            let buffer = RealtimeFIFO(sampleRate: rate)
             let graph = AudioGraph()
             self.graph = graph; fifo = buffer
             try graph.configure(input: buffer.sourceNode(format: format), format: format)

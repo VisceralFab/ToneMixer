@@ -5,7 +5,7 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 ## Run on your Mac
 
 1. Extract the entire folder, then double-click `ToneMixer.xcodeproj`. 
-2. Use Xcode 26 or newer (Xcode 27 recommended) and select the **ToneMixer** scheme, destination **My Mac**. Deployment target is macOS 14.4; actual Liquid Glass requires macOS 26+.
+2. Use Xcode 26 or newer (Xcode 27 recommended) and select the **ToneMixer** scheme, destination **My Mac**. The deployment target is macOS 26. Use **Product → Test** to run the Swift Testing suite.
 3. In **Signing & Capabilities** for both `ToneMixer` and `ToneMixerWidgets`, choose your development team. For local testing, use **Sign to Run Locally** if available. The placeholder bundle ID is defined in `Configuration/Base.xcconfig`: replace `com.example.tonemixer` with your own unique ID before App Store Connect distribution. The extension's ID follows automatically.
 4. Press **⌘R**. The first launch does not capture audio or alter system settings. The Dock icon opens the full mixer; the waveform icon in the menu bar opens the compact mixer. Closing the main window does not stop the running app.
 5. Set your physical output to built-in speakers or wired stereo headphones first, and use a low listening volume. Start a non-DRM test track in a browser or another local player. Select **Desktop** or a running app from the source popover, then click **Turn On** in the toolbar. Grant macOS System Audio Recording permission when prompted. If required, go to System Settings → Privacy & Security → Screen & System Audio Recording (the name may vary with macOS), enable ToneMixer, then quit/relaunch.

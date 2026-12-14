@@ -31,7 +31,7 @@ final class AudioGraph {
             band.bandwidth = 1 // octave
             band.bypass = false
         }
-        let envelope = try SignalEnvelope(sampleRate: format.sampleRate)
+        let envelope = SignalEnvelope(sampleRate: format.sampleRate)
         if #available(macOS 27, *) {
             try limiter.installAudioTap(onBus: 0, bufferSize: AVAudioFrameCount((format.sampleRate * 0.105).rounded(.up)), format: nil) { buffer, _ in
                 buffer.withUnsafeAudioBufferList {
@@ -70,72 +70,5 @@ final class AudioGraph {
     var waveform: [Float] {
         guard let (sequence, peaks) = envelope?.snapshot() else { return [] }
         return display.samples(sequence: sequence, peaks: peaks, now: ProcessInfo.processInfo.systemUptime)
-    }
-}
-
-/// Follow the sample clock between tap deliveries and interpolate a delayed read head.
-struct WaveformDisplay {
-    static let binsPerSecond = 120.0
-    private var position: Double?
-    private var lastTime: TimeInterval?
-    private var lastArrival: TimeInterval = 0
-    private var lastSequence: UInt64 = 0
-
-    mutating func samples(sequence: UInt64, peaks: [Float], now: TimeInterval) -> [Float] {
-        guard sequence > 0 else { return [] }
-        if sequence != lastSequence {
-            lastArrival = now
-            lastSequence = sequence
-        }
-        let delay = 18.0
-        let newest = Double(sequence)
-        let elapsed = now - (lastTime ?? now)
-        let playhead: Double
-        if let position, elapsed < 0.35 {
-            let correction = (newest - delay - position) * 2
-            let speed = Self.binsPerSecond + min(30, max(-30, correction))
-            playhead = min(newest, position + max(0, elapsed) * speed)
-        } else {
-            playhead = newest - delay
-        }
-        position = playhead
-        lastTime = now
-        let fade = Float(max(0, 1 - max(0, now - lastArrival - 0.25) / 0.30))
-        let readOffset = Double(peaks.count - 1) - (newest - playhead)
-        return (0..<72).map { index in
-            let bin = readOffset - Double(71 - index)
-            let lower = Int(bin.rounded(.down))
-            guard peaks.indices.contains(lower) else { return 0 }
-            let fraction = Float(bin - Double(lower))
-            let next = peaks[min(lower + 1, peaks.count - 1)]
-            return (peaks[lower] + (next - peaks[lower]) * fraction) * fade
-        }
-    }
-}
-
-/// One audio callback writes bounded peak bins, and the UI reads atomic snapshots.
-private final class SignalEnvelope: @unchecked Sendable {
-    private let pointer: OpaquePointer
-
-    init(sampleRate: Double) throws {
-        guard let pointer = ToneWaveformCreate(UInt32(max(1, (sampleRate / WaveformDisplay.binsPerSecond).rounded()))) else {
-            throw AudioError(message: "Could not allocate the signal display.")
-        }
-        self.pointer = pointer
-    }
-
-    deinit { ToneWaveformDestroy(pointer) }
-
-    func append(_ buffers: UnsafePointer<AudioBufferList>, frames: UInt32) {
-        ToneWaveformWrite(pointer, buffers, frames)
-    }
-
-    func snapshot() -> (UInt64, [Float]) {
-        var sequence: UInt64 = 0
-        let peaks = Array<Float>(unsafeUninitializedCapacity: Int(ToneWaveformBinCount)) { bins, count in
-            sequence = ToneWaveformRead(pointer, bins.baseAddress)
-            count = bins.count
-        }
-        return (sequence, peaks)
     }
 }
