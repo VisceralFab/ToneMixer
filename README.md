@@ -1,12 +1,10 @@
-# ToneMixer — macOS audio mixer
+# ToneMixer — macOS audio mixer and pitch shifter
 
-**Hear it differently.** CH3 / native macOS prototype, v0.1.0.
-
-ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ profiles. It has a normal Dock app, a compact menu-bar window and a genuine WidgetKit extension. One selected source is processed at a time; each source remembers its own settings.
+ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ profiles. It has a normal Dock app, a compact menu-bar window and WidgetKit extension. One selected source is processed at a time, each source remembers its own settings.
 
 ## Run on your Mac
 
-1. Extract the entire folder, then double-click `ToneMixer.xcodeproj`. No XcodeGen, CocoaPods or Swift Package dependencies are needed.
+1. Extract the entire folder, then double-click `ToneMixer.xcodeproj`. 
 2. Use Xcode 26 or newer (Xcode 27 recommended) and select the **ToneMixer** scheme, destination **My Mac**. Deployment target is macOS 14.4; actual Liquid Glass requires macOS 26+.
 3. In **Signing & Capabilities** for both `ToneMixer` and `ToneMixerWidgets`, choose your development team. For local testing, use **Sign to Run Locally** if available. The placeholder bundle ID is defined in `Configuration/Base.xcconfig`: replace `com.example.tonemixer` with your own unique ID before App Store Connect distribution. The extension's ID follows automatically.
 4. Press **⌘R**. The first launch does not capture audio or alter system settings. The Dock icon opens the full mixer; the waveform icon in the menu bar opens the compact mixer. Closing the main window does not stop the running app.
@@ -32,22 +30,4 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 | Widget | Native WidgetKit extension, small launcher and medium quick links |
 | Diagnostics | Actual captured peak, frame counters, underruns, sample rate, pitch unit latency |
 
-## Verification status — read before testing
 
-This archive contains a real Xcode project and implementation, **not an already-built or signed Mac application**. The authoring environment was Linux: Swift syntax, Foundation-only model checks, C ring-buffer tests and project/plist structure were checked there. Apple framework type-checking, Xcode build, rendering, permission prompts, live Core Audio routing, DSP quality, widget installation and TestFlight have not been tested on macOS. Initial fixes may be needed after the first Xcode build.
-
-The live engine expects stereo 32-bit floating-point PCM at the output device's nominal sample rate. It reconnects when the selected app's audio processes change and stops if the output device or format changes. ToneMixer processes one source at a time. Desktop includes compatible notifications and calls. The reference tuning readout assumes a 440 Hz source.
-
-There is no Control Center extension in v0.1; desktop widgets use links (not background App Intents) and open the main app. No iOS target was created, because the project is Mac-first. TestFlight needs a valid team, bundle identifiers and successful Apple review.
-
-## Developer checks
-
-```sh
-./Scripts/check-models.sh
-./Scripts/check-ring.sh
-./Scripts/check-macos-build.sh
-```
-
-The last command needs Xcode and macOS, builds without signing only to check compilation. For normal Run and widgets, build with signing from Xcode instead.
-
-See `Documentation/ARCHITECTURE.md`, `DESIGN.md`, `Documentation/REFERENCES.md` and `Documentation/TEST_PLAN.md` for design choices, sources, limitations and the on-device checklist. `PRODUCT.md` contains the challenge statement and scope.
