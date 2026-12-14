@@ -1,0 +1,13 @@
+// Build using Xcode 26+ (macOS 26+ SDK for Liquid Glass), recommended Xcode 27.
+MACOSX_DEPLOYMENT_TARGET = 14.4
+SDKROOT = macosx
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+CLANG_C_LANGUAGE_STANDARD = c11
+CLANG_ENABLE_MODULES = YES
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+CODE_SIGN_STYLE = Automatic
+ENABLE_HARDENED_RUNTIME = YES
+// Local Run can use Sign to Run Locally. For distribution, select your Team in both targets.
+TONE_BUNDLE_ID = Tonemixerfab
