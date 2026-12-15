@@ -8,4 +8,4 @@ CURRENT_PROJECT_VERSION = 1
 CODE_SIGN_STYLE = Automatic
 ENABLE_HARDENED_RUNTIME = YES
 // Local Run can use Sign to Run Locally. For distribution, select your Team in both targets.
-TONE_BUNDLE_ID = Tonemixerfab
+TONE_BUNDLE_ID = com.visceral.tm
