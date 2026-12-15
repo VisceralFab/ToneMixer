@@ -7,12 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B10000000000000000000003 /* WaveformDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003; };
-		C33300000000000000000003 = { isa = PBXBuildFile; fileRef = C33300000000000000000001; };
-		C33300000000000000000004 = { isa = PBXBuildFile; fileRef = A88535FE320BA95F466A9627; };
-
-		B10000000000000000000002 /* SignalEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* SignalEnvelope.swift */; };
-		B10000000000000000000001 /* PCMBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* PCMBuffer.swift */; };
 		06241313AFAAD9239716C3C7 /* SourceDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE5A25EDC4B8883ED22C32A3 /* SourceDiscovery.swift */; };
 		08EF91D7D265E150DCE77AC4 /* MixerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FE3BDE9D48277B187162CE /* MixerSettingsView.swift */; };
 		0CB4A2A00DF3DFF8F537861C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 989E6C399778429DE7F981AF /* PrivacyInfo.xcprivacy */; };
@@ -29,13 +23,19 @@
 		5A3700D7471EE3DF8FE09FBD /* ToneMixerWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = D1FC3980C62A8D20F6C0FFF0 /* ToneMixerWidgets.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		6BD9D5E28535CF3284A6F45D /* HALProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFE7713501D0204A51236D1 /* HALProperties.swift */; };
 		6C588436E701B7F1BC371623 /* ToneWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57D17021AEA277AC737271BE /* ToneWidget.swift */; };
+		7611F89A30D12AF60017C111 /* tmicon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 7611F89930D12AF60017C111 /* tmicon.icon */; };
 		79D8538D6F5656C999427803 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D822EACA03787F01D1357BB3 /* Assets.xcassets */; };
 		8C9F8DEC97504C6109F8D522 /* ToneMixerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE92C476BE840D2884A683F /* ToneMixerApp.swift */; };
 		951F13F866B0F8472C3CA58C /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E3DD74BD5AA25F32F16B677 /* ProfileStore.swift */; };
 		A109493847F5F553616965F5 /* ProfileCurve.swift in Sources */ = {isa = PBXBuildFile; fileRef = A85E72323E8A90EB5566B52D /* ProfileCurve.swift */; };
 		AA19E73D2111865D0E5AAC97 /* SourceIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1614CAA4BB4402E253549EC8 /* SourceIcon.swift */; };
+		B10000000000000000000001 /* PCMBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* PCMBuffer.swift */; };
+		B10000000000000000000002 /* SignalEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* SignalEnvelope.swift */; };
+		B10000000000000000000003 /* WaveformDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* WaveformDisplay.swift */; };
 		B9B1781C04B5A13ADD87CA17 /* AudioError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70BAA97488264E6584DF4809 /* AudioError.swift */; };
 		BB2125C9B02F736F618DE0C7 /* MixerSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50CF2924B14FE713439A935 /* MixerSection.swift */; };
+		C33300000000000000000003 /* AudioBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33300000000000000000001 /* AudioBufferTests.swift */; };
+		C33300000000000000000004 /* PitchMathChecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88535FE320BA95F466A9627 /* PitchMathChecks.swift */; };
 		C80235F7EB84BE37931A24A0 /* MixerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05DBBE021BCE6DABC946F064 /* MixerManager.swift */; };
 		C9D85EC1182BFBFF421639DC /* SoundProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0AB4CB0F6D320B2BBADDB8 /* SoundProfile.swift */; };
 		CD00B409F1A8F7381F2999EF /* PitchControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98FCDE9860F2E40A56139628 /* PitchControls.swift */; };
@@ -46,14 +46,19 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		C33300000000000000000006 = { isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0; proxyType = 1; remoteGlobalIDString = F75109BEB4DD8800DA6B45F8; remoteInfo = ToneMixer; };
-
 		937A01D863611CD7A85B6FE9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = FAD79F600E79F84B420BD567;
 			remoteInfo = ToneMixerWidgets;
+		};
+		C33300000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F75109BEB4DD8800DA6B45F8;
+			remoteInfo = ToneMixer;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -72,12 +77,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000003 /* WaveformDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformDisplay.swift; sourceTree = "<group>"; };
-		C33300000000000000000001 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBufferTests.swift; sourceTree = "<group>"; };
-		C33300000000000000000002 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ToneMixerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-
-		A10000000000000000000002 /* SignalEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalEnvelope.swift; sourceTree = "<group>"; };
-		A10000000000000000000001 /* PCMBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCMBuffer.swift; sourceTree = "<group>"; };
 		05DBBE021BCE6DABC946F064 /* MixerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MixerManager.swift; sourceTree = "<group>"; };
 		0E3DD74BD5AA25F32F16B677 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
 		0EE92C476BE840D2884A683F /* ToneMixerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToneMixerApp.swift; sourceTree = "<group>"; };
@@ -97,11 +96,15 @@
 		6BA0AEAF29309AD75196210A /* ToneMixerWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ToneMixerWidgets.entitlements; sourceTree = "<group>"; };
 		70BAA97488264E6584DF4809 /* AudioError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioError.swift; sourceTree = "<group>"; };
 		710B07C0F21C8200610A8680 /* ToneMixer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ToneMixer.entitlements; sourceTree = "<group>"; };
+		7611F89930D12AF60017C111 /* tmicon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = tmicon.icon; sourceTree = "<group>"; };
 		8857F90447186373EE6228CF /* PRODUCT.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PRODUCT.md; sourceTree = "<group>"; };
 		96478828633BEE40C78C438E /* SoundProfileControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundProfileControls.swift; sourceTree = "<group>"; };
 		9882B498EE3924145ED6BA9F /* REFERENCES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = REFERENCES.md; sourceTree = "<group>"; };
 		989E6C399778429DE7F981AF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		98FCDE9860F2E40A56139628 /* PitchControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchControls.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* PCMBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCMBuffer.swift; sourceTree = "<group>"; };
+		A10000000000000000000002 /* SignalEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalEnvelope.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* WaveformDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformDisplay.swift; sourceTree = "<group>"; };
 		A85E72323E8A90EB5566B52D /* ProfileCurve.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileCurve.swift; sourceTree = "<group>"; };
 		A88535FE320BA95F466A9627 /* PitchMathChecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchMathChecks.swift; sourceTree = "<group>"; };
 		AA4ACA445B3FBAF47CDE31AC /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -109,6 +112,8 @@
 		B0C19B8214EA0A95F4C524E2 /* PlaybackControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackControls.swift; sourceTree = "<group>"; };
 		C07C82ABA02D6863E255C20A /* GlassAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassAction.swift; sourceTree = "<group>"; };
 		C317FCFF17E98A7475626269 /* PitchMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchMath.swift; sourceTree = "<group>"; };
+		C33300000000000000000001 /* AudioBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBufferTests.swift; sourceTree = "<group>"; };
+		C33300000000000000000002 /* ToneMixerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ToneMixerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C50CF2924B14FE713439A935 /* MixerSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MixerSection.swift; sourceTree = "<group>"; };
 		CBC86CDEFF32F4DDCCB9AB2E /* AudioGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioGraph.swift; sourceTree = "<group>"; };
 		CEFE7713501D0204A51236D1 /* HALProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HALProperties.swift; sourceTree = "<group>"; };
@@ -220,6 +225,7 @@
 		9AA4DFE327743FF42AD78F85 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				7611F89930D12AF60017C111 /* tmicon.icon */,
 				D822EACA03787F01D1357BB3 /* Assets.xcassets */,
 				989E6C399778429DE7F981AF /* PrivacyInfo.xcprivacy */,
 			);
@@ -282,58 +288,6 @@
 				0EBE253220DE5C59F176C7DF /* Services */,
 			);
 			path = ToneMixer;
-			sourceTree = "<group>";
-		};
-		DD67739D1E19659DE15D1AB1 /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				C07C82ABA02D6863E255C20A /* GlassAction.swift */,
-				C50CF2924B14FE713439A935 /* MixerSection.swift */,
-				98FCDE9860F2E40A56139628 /* PitchControls.swift */,
-				B0C19B8214EA0A95F4C524E2 /* PlaybackControls.swift */,
-				A85E72323E8A90EB5566B52D /* ProfileCurve.swift */,
-				96478828633BEE40C78C438E /* SoundProfileControls.swift */,
-				1614CAA4BB4402E253549EC8 /* SourceIcon.swift */,
-				1B55912D1D4EFE7C506F5E25 /* SourceSelector.swift */,
-			);
-			path = Components;
-			sourceTree = "<group>";
-		};
-		E00356562DFE05CBF69AE6AE /* Mixer */ = {
-			isa = PBXGroup;
-			children = (
-				F3F26298C368036AE9DE6622 /* MixerWindow.swift */,
-			);
-			path = Mixer;
-			sourceTree = "<group>";
-		};
-		E68E229B0A81D000D5418132 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				28995F4B0B020D5FCB2B5D15 /* AudioSource.swift */,
-				DE54DF3CAAB790C025976797 /* MixSettings.swift */,
-				C317FCFF17E98A7475626269 /* PitchMath.swift */,
-				4F0AB4CB0F6D320B2BBADDB8 /* SoundProfile.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		EBE7A29298761303AFB7CD9B /* Settings */ = {
-			isa = PBXGroup;
-			children = (
-				F5FE3BDE9D48277B187162CE /* MixerSettingsView.swift */,
-			);
-			path = Settings;
-			sourceTree = "<group>";
-		};
-		FBDC4F23F93125BBEEAE800C /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				C33300000000000000000002 /* ToneMixerTests.xctest */,
-				4E783A9E10D2A8ABA38CD11C /* ToneMixer.app */,
-				D1FC3980C62A8D20F6C0FFF0 /* ToneMixerWidgets.appex */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 		D40000000000000000000001 /* Screens */ = {
@@ -407,11 +361,77 @@
 			path = Waveform;
 			sourceTree = "<group>";
 		};
+		DD67739D1E19659DE15D1AB1 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				C07C82ABA02D6863E255C20A /* GlassAction.swift */,
+				C50CF2924B14FE713439A935 /* MixerSection.swift */,
+				98FCDE9860F2E40A56139628 /* PitchControls.swift */,
+				B0C19B8214EA0A95F4C524E2 /* PlaybackControls.swift */,
+				A85E72323E8A90EB5566B52D /* ProfileCurve.swift */,
+				96478828633BEE40C78C438E /* SoundProfileControls.swift */,
+				1614CAA4BB4402E253549EC8 /* SourceIcon.swift */,
+				1B55912D1D4EFE7C506F5E25 /* SourceSelector.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		E00356562DFE05CBF69AE6AE /* Mixer */ = {
+			isa = PBXGroup;
+			children = (
+				F3F26298C368036AE9DE6622 /* MixerWindow.swift */,
+			);
+			path = Mixer;
+			sourceTree = "<group>";
+		};
+		E68E229B0A81D000D5418132 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				28995F4B0B020D5FCB2B5D15 /* AudioSource.swift */,
+				DE54DF3CAAB790C025976797 /* MixSettings.swift */,
+				C317FCFF17E98A7475626269 /* PitchMath.swift */,
+				4F0AB4CB0F6D320B2BBADDB8 /* SoundProfile.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		EBE7A29298761303AFB7CD9B /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				F5FE3BDE9D48277B187162CE /* MixerSettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		FBDC4F23F93125BBEEAE800C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C33300000000000000000002 /* ToneMixerTests.xctest */,
+				4E783A9E10D2A8ABA38CD11C /* ToneMixer.app */,
+				D1FC3980C62A8D20F6C0FFF0 /* ToneMixerWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		C33300000000000000000008 = { isa = PBXNativeTarget; buildConfigurationList = C33300000000000000000009; buildPhases = (C33300000000000000000005, ); buildRules = (); dependencies = (C33300000000000000000007, ); name = ToneMixerTests; productName = ToneMixerTests; productReference = C33300000000000000000002; productType = "com.apple.product-type.bundle.unit-test"; };
-
+		C33300000000000000000008 /* ToneMixerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C33300000000000000000009 /* Build configuration list for PBXNativeTarget "ToneMixerTests" */;
+			buildPhases = (
+				C33300000000000000000005 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C33300000000000000000007 /* PBXTargetDependency */,
+			);
+			name = ToneMixerTests;
+			productName = ToneMixerTests;
+			productReference = C33300000000000000000002 /* ToneMixerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		F75109BEB4DD8800DA6B45F8 /* ToneMixer */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 60EA43DB068BD71C9709BED5 /* Build configuration list for PBXNativeTarget "ToneMixer" */;
@@ -458,7 +478,9 @@
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
-					C33300000000000000000008 = { TestTargetID = F75109BEB4DD8800DA6B45F8; };
+					C33300000000000000000008 = {
+						TestTargetID = F75109BEB4DD8800DA6B45F8;
+					};
 					F75109BEB4DD8800DA6B45F8 = {
 						CreatedOnToolsVersion = 26.0;
 					};
@@ -501,14 +523,13 @@
 			files = (
 				79D8538D6F5656C999427803 /* Assets.xcassets in Resources */,
 				0CB4A2A00DF3DFF8F537861C /* PrivacyInfo.xcprivacy in Resources */,
+				7611F89A30D12AF60017C111 /* tmicon.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		C33300000000000000000005 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C33300000000000000000003, C33300000000000000000004, ); runOnlyForDeploymentPostprocessing = 0; };
-
 		82CE34952E166218838BE670 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -553,28 +574,37 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C33300000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C33300000000000000000003 /* AudioBufferTests.swift in Sources */,
+				C33300000000000000000004 /* PitchMathChecks.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		C33300000000000000000007 = { isa = PBXTargetDependency; target = F75109BEB4DD8800DA6B45F8; targetProxy = C33300000000000000000006; };
-
 		148D06D8D271FF85C6353FCD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FAD79F600E79F84B420BD567 /* ToneMixerWidgets */;
 			targetProxy = 937A01D863611CD7A85B6FE9 /* PBXContainerItemProxy */;
 		};
+		C33300000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F75109BEB4DD8800DA6B45F8 /* ToneMixer */;
+			targetProxy = C33300000000000000000006 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		C3330000000000000000000B = { isa = XCBuildConfiguration; baseConfigurationReference = D9B19AFE0665BE8E02C190CD; buildSettings = { BUNDLE_LOADER = "$(TEST_HOST)"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = "$(TONE_BUNDLE_ID).tests"; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ToneMixer.app/Contents/MacOS/ToneMixer"; }; name = Release; };
-
-		C3330000000000000000000A = { isa = XCBuildConfiguration; baseConfigurationReference = D9B19AFE0665BE8E02C190CD; buildSettings = { BUNDLE_LOADER = "$(TEST_HOST)"; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = "$(TONE_BUNDLE_ID).tests"; PRODUCT_NAME = "$(TARGET_NAME)"; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ToneMixer.app/Contents/MacOS/ToneMixer"; }; name = Debug; };
-
 		5A8C91857F674E16E2724F47 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = tmicon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ToneMixer.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -659,6 +689,30 @@
 			};
 			name = Release;
 		};
+		C3330000000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9B19AFE0665BE8E02C190CD /* Base.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TONE_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ToneMixer.app/Contents/MacOS/ToneMixer";
+			};
+			name = Debug;
+		};
+		C3330000000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9B19AFE0665BE8E02C190CD /* Base.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TONE_BUNDLE_ID).tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ToneMixer.app/Contents/MacOS/ToneMixer";
+			};
+			name = Release;
+		};
 		E6DE6C99132752C914FEF632 /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = D9B19AFE0665BE8E02C190CD /* Base.xcconfig */;
@@ -678,8 +732,9 @@
 		E9B2E96ABC5F6856F2BE79CF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = tmicon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ToneMixer.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -704,8 +759,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C33300000000000000000009 = { isa = XCConfigurationList; buildConfigurations = (C3330000000000000000000A, C3330000000000000000000B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-
 		60EA43DB068BD71C9709BED5 /* Build configuration list for PBXNativeTarget "ToneMixer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -729,6 +782,15 @@
 			buildConfigurations = (
 				89E1FD6268CC0F221A2BE178 /* Debug */,
 				E6DE6C99132752C914FEF632 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C33300000000000000000009 /* Build configuration list for PBXNativeTarget "ToneMixerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3330000000000000000000A /* Debug */,
+				C3330000000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
