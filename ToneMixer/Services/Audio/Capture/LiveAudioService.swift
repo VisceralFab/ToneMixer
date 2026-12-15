@@ -33,7 +33,7 @@ final class LiveAudioService {
             let buffer = RealtimeFIFO(sampleRate: rate)
             let graph = AudioGraph()
             self.graph = graph; fifo = buffer
-            try graph.configure(input: buffer.sourceNode(format: format), format: format)
+            try graph.configure(input: buffer.sourceNode(format: format), format: format, outputDevice: output)
             graph.apply(settings, local: false, bypass: bypass)
             // Start silent output first so our own process has a HAL object ID.
             // Fail closed rather than risk recapturing our output in Desktop mode.
@@ -72,8 +72,9 @@ final class LiveAudioService {
     }
     func apply(_ settings: MixSettings, local: Bool, bypass: Bool) { graph?.apply(settings, local: local, bypass: bypass) }
     func stop() {
-        tap?.stop(); tap = nil // restore original system audio before tearing down DSP
+        // Stop the processed output before unmuting captured sources to avoid a shutdown overlap.
         filePlayer?.stop(); graph?.stop()
+        tap?.stop(); tap = nil
         filePlayer = nil; localFile = nil; graph = nil; fifo = nil
         if let scopedURL { scopedURL.stopAccessingSecurityScopedResource() }
         scopedURL = nil; outputID = nil; sampleRate = 0

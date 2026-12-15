@@ -265,6 +265,11 @@ final class MixerManager {
         case "alternative": setPitch(PitchMath.alternative)
         case "up": setPitch(settings.pitch + 100)
         case "down": setPitch(settings.pitch - 100)
+        case "up50": setPitch(settings.pitch + 50)
+        case "down50": setPitch(settings.pitch - 50)
+        case "profile":
+            if let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "name" })?.value,
+               let profile = SoundProfile(rawValue: value) { setProfile(profile) }
         case "reset": reset()
         case "stop": stop()
         default: break

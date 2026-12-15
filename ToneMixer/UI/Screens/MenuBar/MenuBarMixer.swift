@@ -1,52 +1,65 @@
 import SwiftUI
-import AppKit
 
 struct MenuBarMixer: View {
     @Environment(MixerManager.self) private var mixer
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("ToneMixer").font(.headline)
                 Spacer()
-                Button("Open Mixer", systemImage: "macwindow") {
-                    NSApp.activate(ignoringOtherApps: true)
-                    if let url = URL(string: "tonemixer://open") { NSWorkspace.shared.open(url) }
-                }
-                .labelStyle(.iconOnly).modifier(GlassAction()).help("Open full mixer")
                 MixerPowerButton()
                     .labelStyle(.iconOnly).modifier(GlassAction(prominent: mixer.isPowered))
             }
-            .padding(14)
-            Divider()
-            ScrollView {
-                VStack(spacing: 14) {
-                    MixerSection(title: "Audio Source") {
-                        VStack(spacing: 10) {
-                            SourceSelector()
-                            Divider()
-                            SourceSignal()
+            SourceSelector(compact: true)
+            Toggle("Bypass effects", isOn: Binding(get: { mixer.bypass }, set: mixer.setBypass))
+                .toggleStyle(.switch)
+            MixerSection(title: "Pitch") {
+                VStack(spacing: 12) {
+                    PitchControls(compact: true)
+                    ReferenceTuningControls()
+                }
+            }
+            MixerSection(title: "Mixer preset") {
+                Picker("Preset", selection: Binding(
+                    get: { profileSelection },
+                    set: { selectProfile($0) }
+                )) {
+                    if profileSelection == "custom" { Text("Custom").tag("custom") }
+                    ForEach(SoundProfile.allCases) { profile in
+                        Text(profile.title).tag(profile.rawValue)
+                    }
+                    if !mixer.savedProfiles.isEmpty {
+                        Section("Saved Profiles") {
+                            ForEach(mixer.savedProfiles) { profile in
+                                Text(profile.name).tag("saved:\(profile.id.uuidString)")
+                            }
                         }
                     }
-                    MixerSection(title: "Pitch") { PitchControls() }
-                    MixerSection(title: "Reference Tuning") { ReferenceTuningControls() }
-                    MixerSection(title: "Equalizer") { SoundProfileControls(compact: true) }
                 }
-                .padding(12)
+                .pickerStyle(.menu)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .disabled(mixer.bypass)
             }
-            .frame(height: 520)
-            Divider()
-            HStack {
-                Button("Reset Effects", systemImage: "arrow.counterclockwise") { mixer.reset() }
-                    .buttonStyle(.borderless)
-                Spacer()
-                Menu {
-                    Button("Quit ToneMixer") { mixer.stop(); NSApp.terminate(nil) }
-                } label: { Image(systemName: "ellipsis.circle") }
-                .menuStyle(.borderlessButton).fixedSize().accessibilityLabel("More actions")
-            }
-            .padding(12)
         }
-        .frame(width: 365)
+        .padding(14)
+        .frame(width: 340)
+    }
+
+    private var profileSelection: String {
+        if let id = mixer.settings.savedProfileID, mixer.savedProfiles.contains(where: { $0.id == id }) {
+            return "saved:\(id.uuidString)"
+        }
+        return mixer.settings.customGains == nil ? mixer.settings.profile.rawValue : "custom"
+    }
+
+    private func selectProfile(_ selection: String) {
+        if selection.hasPrefix("saved:"),
+           let id = UUID(uuidString: String(selection.dropFirst("saved:".count))),
+           let profile = mixer.savedProfiles.first(where: { $0.id == id }) {
+            mixer.applyProfile(profile)
+        } else if let profile = SoundProfile(rawValue: selection) {
+            mixer.setProfile(profile)
+        }
     }
 }

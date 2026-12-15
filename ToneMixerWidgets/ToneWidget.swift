@@ -2,66 +2,99 @@ import SwiftUI
 import WidgetKit
 
 struct ToneWidgetEntry: TimelineEntry { let date: Date }
+
 struct ToneWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> ToneWidgetEntry { .init(date: .now) }
-    func getSnapshot(in context: Context, completion: @escaping (ToneWidgetEntry) -> Void) { completion(.init(date: .now)) }
+    func getSnapshot(in context: Context, completion: @escaping (ToneWidgetEntry) -> Void) {
+        completion(.init(date: .now))
+    }
     func getTimeline(in context: Context, completion: @escaping (Timeline<ToneWidgetEntry>) -> Void) {
         completion(Timeline(entries: [.init(date: .now)], policy: .never))
     }
 }
 
-/// Small = opens mixer. Medium = quick links that open the app and apply a pitch action.
-/// No simulated live state and no shared group entitlement is required for these links.
-struct ToneWidgetView: View {
-    @Environment(\.widgetFamily) private var family
-    let entry: ToneWidgetEntry
+/// A compact quick-tuning widget; each action opens ToneMixer and updates its shared settings.
+struct TonePitchWidgetView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                Label("ToneMixer", systemImage: "waveform.circle.fill").font(.headline)
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Pitch & tuning", systemImage: "waveform")
+                .font(.headline)
+            HStack(spacing: 8) {
+                action("−1 st", host: "down")
+                action("+1 st", host: "up")
+                action("440 Hz", host: "standard")
+                action("432 Hz", host: "alternative")
             }
-            if family == .systemMedium {
-                Text("Reference tuning").font(.caption).foregroundStyle(.secondary)
-                HStack(spacing: 6) {
-                    link("440 Hz", host: "standard")
-                    link("432 Hz", host: "alternative")
-                    link("−1 st", host: "down")
-                    link("+1 st", host: "up")
-                }
-                HStack {
-                    Text("Opens the mixer").font(.caption2).foregroundStyle(.secondary)
-                    Spacer()
-                    Link(destination: URL(string: "tonemixer://stop")!) { Label("Stop", systemImage: "stop.circle").font(.caption) }
-                }
-            } else {
-                Spacer(minLength: 4)
-                Image(systemName: "waveform").font(.system(size: 30, weight: .light)).foregroundStyle(.secondary)
-                Text("Open mixer").font(.subheadline.weight(.medium))
-                Text("Pitch & profiles").font(.caption2).foregroundStyle(.secondary)
-            }
+            .frame(maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(4)
         .containerBackground(.fill.tertiary, for: .widget)
-        .widgetURL(URL(string: "tonemixer://open")!)
     }
-    private func link(_ title: String, host: String) -> some View {
+
+    private func action(_ title: String, host: String) -> some View {
         Link(destination: URL(string: "tonemixer://\(host)")!) {
-            Text(title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 29)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 9))
         }
     }
 }
 
-@main
-struct ToneWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ToneMixerQuickControls", provider: ToneWidgetProvider()) { entry in
-            ToneWidgetView(entry: entry)
+/// This widget only selects a mixer profile; editing and saving profiles stays in the app.
+struct TonePresetWidgetView: View {
+    private let profiles = ["original", "crisp", "warm", "light", "deep", "airy", "soft", "clear"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Mixer presets", systemImage: "slider.horizontal.3")
+                .font(.headline)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
+                ForEach(profiles, id: \.self) { profile in
+                    Link(destination: URL(string: "tonemixer://profile?name=\(profile)")!) {
+                        Text(profile.capitalized)
+                            .font(.caption.weight(.medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, minHeight: 25)
+                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 7))
+                    }
+                }
+            }
         }
-        .configurationDisplayName("ToneMixer")
-        .description("Open the mixer or apply a quick tuning adjustment.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .padding(3)
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+}
+
+struct TonePitchWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ToneMixerPitchWidget", provider: ToneWidgetProvider()) { _ in
+            TonePitchWidgetView()
+        }
+        .configurationDisplayName("Pitch & Tuning")
+        .description("Adjust pitch or switch reference tuning.")
+        .supportedFamilies([.systemMedium])
+    }
+}
+
+struct TonePresetWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ToneMixerPresetWidget", provider: ToneWidgetProvider()) { _ in
+            TonePresetWidgetView()
+        }
+        .configurationDisplayName("Mixer Presets")
+        .description("Choose a sound profile. Edit and save profiles in ToneMixer.")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+@main
+struct ToneMixerWidgets: WidgetBundle {
+    var body: some Widget {
+        TonePitchWidget()
+        TonePresetWidget()
     }
 }

@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct SourceSelector: View {
     @Environment(MixerManager.self) private var mixer
+    var compact = false
     @State private var importing = false
     @State private var choosing = false
 
@@ -11,7 +12,9 @@ struct SourceSelector: View {
             SourceIcon(source: mixer.selectedSource ?? (mixer.isLocal ? .local : .desktop))
             VStack(alignment: .leading, spacing: 3) {
                 Text(mixer.selectedName).font(.body.weight(.medium)).lineLimit(1)
-                Text(sourceDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if !compact {
+                    Text(sourceDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
             }
             Spacer(minLength: 4)
             Button("Choose Source", systemImage: "chevron.up.chevron.down") {

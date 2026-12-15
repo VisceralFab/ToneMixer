@@ -4,14 +4,17 @@ import SwiftUI
 struct PitchControls: View {
     @Environment(MixerManager.self) private var mixer
     @AppStorage("tone.pitchSnap") private var snapPitch = false
+    var compact = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(mixer.settings.pitch / 100, format: .number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))
-                    .font(.system(size: 28, weight: .semibold)).monospacedDigit()
-                Text("semitones").foregroundStyle(.secondary)
-                Spacer(minLength: 4)
+        VStack(alignment: .leading, spacing: compact ? 15 : 12) {
+            ZStack(alignment: .trailing) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(mixer.settings.pitch / 100, format: .number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))
+                        .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+                    Text("semitones").foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
                 Button("Reset pitch", systemImage: "arrow.counterclockwise") { mixer.setPitch(0) }
                     .labelStyle(.iconOnly).buttonStyle(.borderless)
                     .help("Restore original pitch")
@@ -36,48 +39,106 @@ struct PitchControls: View {
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             .accessibilityHidden(true)
 
-            HStack {
+            HStack(spacing: compact ? 14 : 8) {
+                Spacer(minLength: 0)
                 Button("−1 st") { mixer.setPitch(mixer.settings.pitch - 100) }
                     .help("Lower by one semitone")
-                Button("−10¢") { mixer.setPitch(mixer.settings.pitch - 10) }
-                    .help("Lower by ten cents")
-                Button("+10¢") { mixer.setPitch(mixer.settings.pitch + 10) }
-                    .help("Raise by ten cents")
+                Button("−0.5 st") { mixer.setPitch(mixer.settings.pitch - 50) }
+                    .help("Lower by half a semitone")
+                Button("+0.5 st") { mixer.setPitch(mixer.settings.pitch + 50) }
+                    .help("Raise by half a semitone")
                 Button("+1 st") { mixer.setPitch(mixer.settings.pitch + 100) }
                     .help("Raise by one semitone")
+                Spacer(minLength: 0)
             }
             .buttonStyle(.bordered)
-            .controlSize(.small)
+            .controlSize(compact ? .regular : .small)
 
             Toggle("Snap slider to ½ semitone", isOn: $snapPitch)
                 .toggleStyle(.switch).controlSize(.small)
                 .help("Shows ½-semitone tick marks. Reference tuning and fine adjustments keep their exact values.")
         }
+        .frame(maxWidth: compact ? .infinity : nil)
         .disabled(mixer.bypass)
     }
 }
 
 struct ReferenceTuningControls: View {
     @Environment(MixerManager.self) private var mixer
+    @State private var editingFrequency = false
+    @State private var frequencyInput = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(PitchMath.reference(mixer.settings.pitch), format: .number.precision(.fractionLength(2)))
-                    .font(.system(size: 28, weight: .semibold)).monospacedDigit()
-                    .fixedSize()
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Button {
+                    frequencyInput = String(format: "%.2f", PitchMath.reference(mixer.settings.pitch))
+                    editingFrequency = true
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(PitchMath.reference(mixer.settings.pitch), format: .number.precision(.fractionLength(2)))
+                            .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+                        Image(systemName: "pencil")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Click to enter a custom reference frequency")
+                .popover(isPresented: $editingFrequency, arrowEdge: .bottom) {
+                    frequencyEditor
+                }
                 Text("Hz").foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 tuningButton("440 Hz", target: 0)
                 tuningButton("432 Hz", target: PitchMath.alternative)
             }
+            .frame(maxWidth: .infinity)
             Text("Equivalent A4 if the source is tuned to 440 Hz.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .disabled(mixer.bypass)
+    }
+
+    private var frequencyEditor: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reference frequency").font(.headline)
+            HStack(spacing: 8) {
+                TextField("A4 in Hz", text: $frequencyInput)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 105)
+                    .onSubmit(applyFrequency)
+                Text("Hz").foregroundStyle(.secondary)
+            }
+            Text("Allowed range: \(PitchMath.reference(PitchMath.limits.lowerBound), format: .number.precision(.fractionLength(1)))–\(PitchMath.reference(PitchMath.limits.upperBound), format: .number.precision(.fractionLength(1))) Hz")
+                .font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button("Cancel") { editingFrequency = false }
+                    .keyboardShortcut(.cancelAction)
+                Button("Set", action: applyFrequency)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(enteredPitch == nil)
+            }
+        }
+        .padding(14)
+        .frame(width: 300)
+    }
+
+    private var enteredPitch: Double? {
+        PitchMath.pitch(forReference: Double(frequencyInput.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")) ?? .nan)
+    }
+
+    private func applyFrequency() {
+        guard let pitch = enteredPitch else { return }
+        mixer.setPitch(pitch)
+        editingFrequency = false
     }
 
     private func tuningButton(_ title: String, target: Double) -> some View {

@@ -2,7 +2,8 @@ import Foundation
 import CoreAudio
 import AudioToolbox
 
-/// Owns the system resources. The tap mutes originals only while its IOProc runs.
+/// Owns the tap resources. Captured processes are muted on their direct hardware route
+/// until teardown; other apps' independent capture paths remain outside this control.
 /// Always stop IO, destroy IOProc, then aggregate, then tap.
 final class ProcessTap {
     private var tapID: AudioObjectID = 0
@@ -25,7 +26,10 @@ final class ProcessTap {
             description.name = "ToneMixer capture"
             description.uuid = UUID()
             description.isPrivate = true
-            description.muteBehavior = .mutedWhenTapped
+            description.muteBehavior = .muted
+            description.isExclusive = source.isDesktop
+            // Conference apps may replace their HAL process objects during a call.
+            description.isProcessRestoreEnabled = !source.isDesktop
             try AudioError.check(AudioHardwareCreateProcessTap(description, &tapID), "Create process tap")
             let format = try HALProperties.read(tapID, kAudioTapPropertyFormat, initial: AudioStreamBasicDescription())
             guard format.mFormatID == kAudioFormatLinearPCM,

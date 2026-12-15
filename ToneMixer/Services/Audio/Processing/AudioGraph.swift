@@ -19,7 +19,24 @@ final class AudioGraph {
     private var envelope: SignalEnvelope?
     private var display = WaveformDisplay()
 
-    func configure(input: AVAudioNode, format: AVAudioFormat) throws {
+    func configure(input: AVAudioNode, format: AVAudioFormat, outputDevice: AudioDeviceID? = nil) throws {
+        if let outputDevice {
+            guard let outputUnit = engine.outputNode.audioUnit else {
+                throw AudioError(message: "Could not access the audio output unit.")
+            }
+            var device = outputDevice
+            try AudioError.check(
+                AudioUnitSetProperty(
+                    outputUnit,
+                    kAudioOutputUnitProperty_CurrentDevice,
+                    kAudioUnitScope_Global,
+                    0,
+                    &device,
+                    UInt32(MemoryLayout<AudioDeviceID>.size)
+                ),
+                "Route processed audio to the selected output"
+            )
+        }
         engine.attach(input); engine.attach(pitch); engine.attach(eq); engine.attach(limiter)
         engine.connect(input, to: pitch, format: format)
         engine.connect(pitch, to: eq, format: format)

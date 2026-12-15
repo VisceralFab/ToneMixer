@@ -11,7 +11,7 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 5. Set your physical output to built-in speakers or wired stereo headphones first, and use a low listening volume. Start a non-DRM test track in a browser or another local player. Select **Desktop** or a running app from the source popover, then click **Turn On** in the toolbar. Grant macOS System Audio Recording permission when prompted. If required, go to System Settings → Privacy & Security → Screen & System Audio Recording (the name may vary with macOS), enable ToneMixer, then quit/relaunch.
 6. Try −3 st, then 440 Hz, 432 Hz, and a sound profile. Check the waveform in Audio Source. Use **Turn Off** to restore original routing. If audio is silent or unstable, turn effects off and reopen the app.
 7. Optional local-file test: select **Source → Import Audio…**, choose an MP3/WAV/M4A you can lawfully use, and click Play. Tempo is available only in this mode.
-8. Widget: after building/running the main app, right-click the desktop → **Edit Widgets**, search ToneMixer, add small or medium. The medium widget has quick actions that open the mixer and set the active profile's pitch or stop processing. No widget runs the audio engine. The widget is intentionally not a live meter and does not start capture.
+8. Widgets: after building/running the main app, right-click the desktop → **Edit Widgets** and search for **Pitch & Tuning** (medium) or **Mixer Presets** (small). Pitch and tuning actions open the mixer and adjust the current source; preset links select a built-in profile. Editing and saving profiles stays in the app window. Widgets do not start audio capture.
 
 ## What is implemented in source
 
@@ -26,8 +26,8 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 | A/B bypass | Disable pitch and EQ while retaining routing and gain; Stop restores routing |
 | Local file | Native playback, pitch and independent tempo from 0.5× to 1.5× |
 | Main window | Resizable native SwiftUI mixer |
-| Menu bar | Compact scrollable panel, shared observable model |
-| Widget | Native WidgetKit extension, small launcher and medium quick links |
+| Menu bar | Compact panel with source, bypass, pitch, tuning and preset controls |
+| Widget | Native WidgetKit extension with a medium pitch/tuning widget and small preset selector |
 | Diagnostics | Actual captured peak, frame counters, underruns, sample rate, pitch unit latency |
 
 
