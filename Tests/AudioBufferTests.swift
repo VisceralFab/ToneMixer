@@ -1,3 +1,4 @@
+import Foundation
 import AVFAudio
 import CoreAudio
 import Synchronization
@@ -123,5 +124,86 @@ private func fill(_ buffer: AVAudioPCMBuffer, startingAt start: Int, scale: Floa
         let value = Float(start + index) * scale
         samples[0][index * buffer.stride] = value
         samples[1][index * buffer.stride] = -value
+    }
+}
+
+extension AudioBufferTests {
+    @MainActor @Test func detectsPulsedMajorChord() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".caf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 24000, channels: 1))
+        let beat = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 12000))
+        beat.frameLength = 12000
+        let samples = try #require(beat.floatChannelData)[0]
+        for i in 0..<12000 {
+            let time = Double(i) / 24000
+            let phase = time * 2 * Double.pi
+            let chord = sin(261.63 * phase) + sin(329.63 * phase) + sin(392 * phase)
+            samples[i] = Float(0.25 * chord * exp(-6 * time))
+        }
+        do {
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            for _ in 0..<16 { try file.write(from: beat) }
+        }
+        // Optional hardware check for Macs with an audio output device.
+        if ProcessInfo.processInfo.environment["TONE_TEST_OUTPUT"] == "1" {
+            let service = LiveAudioService()
+            defer { service.stop() }
+            try service.startLocal(url: url, offset: 1, settings: MixSettings(), bypass: false, volume: 0) {}
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(service.position > 1)
+            service.seek(to: 4, playing: true)
+            try await Task.sleep(for: .milliseconds(300))
+            #expect((4...5).contains(service.position))
+            service.pause()
+            service.seek(to: 2, playing: false)
+            service.resume()
+            try await Task.sleep(for: .milliseconds(300))
+            #expect((2...3).contains(service.position))
+        }
+        let waveform = await TrackOverview.read(url)
+        let overview = try #require(waveform)
+        #expect(overview.duration == 8)
+        #expect(overview.peaks.count <= 2048)
+        #expect(overview.peaks.first ?? 0 > 0)
+        #expect(overview.peaks.last ?? 0 > 0)
+        let analysis = await TrackAnalysis.read(url)
+        #expect(analysis?.tempo == 120)
+        #expect(analysis?.key == 0)
+    }
+
+    @MainActor @Test func independentDeckSettings() {
+        let a = LocalDeck()
+        let b = LocalDeck()
+        let master = MixSettings(pitch: 50)
+        a.shift = -2
+        a.rate = 1.1
+        #expect(a.effects(master).pitch == -150)
+        #expect(a.effects(master).tempo == 1.1)
+        #expect(b.effects(master) == master)
+        a.reset()
+        #expect(a.effects(master) == master)
+    }
+}
+
+extension AudioBufferTests {
+    @MainActor @Test func swapAndMatchInBothDirections() throws {
+        let mixer = MixerManager()
+        let a = mixer.left
+        let b = mixer.right
+        a.bpm = 74
+        b.bpm = 130
+        a.rate = try #require(a.matchingRate(to: b))
+        #expect(abs(a.effects(MixSettings()).validated().tempo * 74 - 130) < 0.001)
+        mixer.fade = 0.25
+        mixer.swapDecks()
+        #expect(mixer.right === a && mixer.left === b)
+        #expect(mixer.fade == 0.75)
+        a.reset()
+        b.rate = try #require(b.matchingRate(to: a))
+        #expect(abs(b.rate * 130 - 74) < 0.001)
+        b.bpm = 200
+        b.reset()
+        #expect(a.matchingRate(to: b) == nil)
     }
 }

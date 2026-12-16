@@ -1,7 +1,10 @@
 import SwiftUI
 import WidgetKit
 
-struct ToneWidgetEntry: TimelineEntry { let date: Date }
+struct ToneWidgetEntry: TimelineEntry {
+    let date: Date
+    let cents = UserDefaults(suiteName: "8U8G9Z52A7.com.visceral.tm.shared")?.double(forKey: "pitch") ?? 0
+}
 
 struct ToneWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> ToneWidgetEntry { .init(date: .now) }
@@ -15,19 +18,37 @@ struct ToneWidgetProvider: TimelineProvider {
 
 /// A compact quick-tuning widget; each action opens ToneMixer and updates its shared settings.
 struct TonePitchWidgetView: View {
+    let entry: ToneWidgetEntry
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Pitch & tuning", systemImage: "waveform")
-                .font(.headline)
-            HStack(spacing: 8) {
-                action("−1 st", host: "down")
-                action("+1 st", host: "up")
+        VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(entry.cents / 100, format: .number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))
+                    .font(.title2.bold())
+                Text("st")
+                Spacer()
+                Text(440 * pow(2, entry.cents / 1200), format: .number.precision(.fractionLength(2)))
+                    .font(.title2.bold())
+                Text("Hz")
+            }
+            .monospacedDigit()
+            HStack(spacing: 6) {
+                action("−1", host: "down")
+                action("−0.5", host: "down50")
+                Link(destination: URL(string: "tonemixer://standard")!) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .accessibilityLabel("Restore original pitch")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 9))
+                }
+                action("+0.5", host: "up50")
+                action("+1", host: "up")
+            }
+            HStack {
                 action("440 Hz", host: "standard")
                 action("432 Hz", host: "alternative")
             }
-            .frame(maxHeight: .infinity)
         }
-        .padding(4)
         .containerBackground(.fill.tertiary, for: .widget)
     }
 
@@ -45,16 +66,21 @@ struct TonePitchWidgetView: View {
 
 /// This widget only selects a mixer profile; editing and saving profiles stays in the app.
 struct TonePresetWidgetView: View {
-    private let profiles = ["original", "crisp", "warm", "light", "deep", "airy", "soft", "clear"]
+    @Environment(\.widgetFamily) private var family
+    private var profiles: [String] {
+        let quick = ["original", "bass", "vocals", "full", "instruments", "soft"]
+        return family == .systemSmall ? quick : quick + ["crisp", "warm", "light", "deep", "airy", "clear"]
+    }
+    private let names = ["bass": "Bass Boost", "vocals": "Vocals", "full": "Full Sound", "instruments": "Instruments"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Mixer presets", systemImage: "slider.horizontal.3")
                 .font(.headline)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: family == .systemSmall ? 2 : 4), spacing: 5) {
                 ForEach(profiles, id: \.self) { profile in
                     Link(destination: URL(string: "tonemixer://profile?name=\(profile)")!) {
-                        Text(profile.capitalized)
+                        Text(names[profile] ?? profile.capitalized)
                             .font(.caption.weight(.medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -71,8 +97,8 @@ struct TonePresetWidgetView: View {
 
 struct TonePitchWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ToneMixerPitchWidget", provider: ToneWidgetProvider()) { _ in
-            TonePitchWidgetView()
+        StaticConfiguration(kind: "ToneMixerPitchWidget", provider: ToneWidgetProvider()) { entry in
+            TonePitchWidgetView(entry: entry)
         }
         .configurationDisplayName("Pitch & Tuning")
         .description("Adjust pitch or switch reference tuning.")
@@ -87,7 +113,7 @@ struct TonePresetWidget: Widget {
         }
         .configurationDisplayName("Mixer Presets")
         .description("Choose a sound profile. Edit and save profiles in ToneMixer.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 

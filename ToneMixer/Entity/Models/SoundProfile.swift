@@ -2,11 +2,23 @@ import Foundation
 
 /// Gentle, experimental EQ recipes; not genre presets or medical settings.
 enum SoundProfile: String, CaseIterable, Codable, Identifiable, Sendable {
-    case original, crisp, warm, light, deep, airy, soft, clear
+    case original, bass, vocals, full, instruments, crisp, warm, light, deep, airy, soft, clear
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .bass: "Bass Boost"
+        case .vocals: "Clear Vocals"
+        case .full: "Full Sound"
+        case .instruments: "Instrument Focus"
+        default: rawValue.capitalized
+        }
+    }
     var subtitle: String {
         switch self {
+        case .bass: "Stronger kick and bass"
+        case .vocals: "Speech and vocal presence"
+        case .full: "Warm lows and bright highs"
+        case .instruments: "Low strings and percussion detail"
         case .original: "Uncoloured sound"
         case .crisp: "Bright & defined"
         case .warm: "Round & mellow"
@@ -22,6 +34,10 @@ enum SoundProfile: String, CaseIterable, Codable, Identifiable, Sendable {
     static let gainLimits: ClosedRange<Float> = -12...12
     var gains: [Float] {
         switch self {
+        case .bass: [2.5, 3, 2, 0, -1, -1.5, -1, 0, 0, 0]
+        case .vocals: [-3, -2, -1, -2, -1, 1, 3, 2, 0, 0]
+        case .full: [2, 3, 2, 1, 0, 0, 1, 1, 2, 1]
+        case .instruments: [0, 1, 2, 1, 0, -2, -2, 1, 3, 2]
         case .original: Array(repeating: 0, count: Self.frequencies.count)
         case .crisp: [-1, -1, -1, -2, -1, 0, 1, 1.5, 2, 1.5]
         case .warm: [1, 1.5, 2, 1.5, 0.5, -0.5, -1, -1, -1.5, -2]

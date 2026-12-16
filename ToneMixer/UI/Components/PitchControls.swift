@@ -7,18 +7,12 @@ struct PitchControls: View {
     var compact = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 15 : 12) {
-            ZStack(alignment: .trailing) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(mixer.settings.pitch / 100, format: .number.precision(.fractionLength(2)).sign(strategy: .always(includingZero: false)))
-                        .font(.system(size: 28, weight: .semibold)).monospacedDigit()
-                    Text("semitones").foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-                Button("Reset pitch", systemImage: "arrow.counterclockwise") { mixer.setPitch(0) }
-                    .labelStyle(.iconOnly).buttonStyle(.borderless)
-                    .help("Restore original pitch")
+        VStack(alignment: .leading, spacing: compact ? 9 : 14) {
+            NumericControl(title: "Semitones", value: mixer.settings.pitch / 100,
+                           limits: -10...10, unit: "semitones", size: 28) {
+                mixer.setPitch($0 * 100)
             }
+            .frame(maxWidth: .infinity)
             NativeAudioSlider(
                 value: Binding(
                     get: { mixer.settings.pitch / 100 },
@@ -39,12 +33,14 @@ struct PitchControls: View {
             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             .accessibilityHidden(true)
 
-            HStack(spacing: compact ? 14 : 8) {
+            HStack(spacing: compact ? 6 : 10) {
                 Spacer(minLength: 0)
                 Button("−1 st") { mixer.setPitch(mixer.settings.pitch - 100) }
                     .help("Lower by one semitone")
                 Button("−0.5 st") { mixer.setPitch(mixer.settings.pitch - 50) }
                     .help("Lower by half a semitone")
+                Button("Restore pitch", systemImage: "arrow.counterclockwise") { mixer.setPitch(0) }
+                    .labelStyle(.iconOnly).help("Restore original pitch")
                 Button("+0.5 st") { mixer.setPitch(mixer.settings.pitch + 50) }
                     .help("Raise by half a semitone")
                 Button("+1 st") { mixer.setPitch(mixer.settings.pitch + 100) }
@@ -52,10 +48,11 @@ struct PitchControls: View {
                 Spacer(minLength: 0)
             }
             .buttonStyle(.bordered)
-            .controlSize(compact ? .regular : .small)
+            .controlSize(.small)
 
             Toggle("Snap slider to ½ semitone", isOn: $snapPitch)
                 .toggleStyle(.switch).controlSize(.small)
+                .padding(.top, compact ? 4 : 10)
                 .help("Shows ½-semitone tick marks. Reference tuning and fine adjustments keep their exact values.")
         }
         .frame(maxWidth: compact ? .infinity : nil)
@@ -64,12 +61,13 @@ struct PitchControls: View {
 }
 
 struct ReferenceTuningControls: View {
+    var compact = false
     @Environment(MixerManager.self) private var mixer
     @State private var editingFrequency = false
     @State private var frequencyInput = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(spacing: compact ? 16 : 8) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Button {
                     frequencyInput = String(format: "%.2f", PitchMath.reference(mixer.settings.pitch))
@@ -77,7 +75,8 @@ struct ReferenceTuningControls: View {
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(PitchMath.reference(mixer.settings.pitch), format: .number.precision(.fractionLength(2)))
-                            .font(.system(size: 28, weight: .semibold)).monospacedDigit()
+                            .font(.system(size: compact ? 34 : 48, weight: .semibold)).monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.8)
                         Image(systemName: "pencil")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
@@ -90,19 +89,24 @@ struct ReferenceTuningControls: View {
                 .popover(isPresented: $editingFrequency, arrowEdge: .bottom) {
                     frequencyEditor
                 }
-                Text("Hz").foregroundStyle(.secondary)
+                Text("Hz").font(compact ? .body : .title3).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
+            if !compact { Spacer(minLength: 0) }
             HStack(spacing: 12) {
                 tuningButton("440 Hz", target: 0)
                 tuningButton("432 Hz", target: PitchMath.alternative)
             }
             .frame(maxWidth: .infinity)
+            .controlSize(.large)
+            if !compact { Spacer(minLength: 0) }
             Text("Equivalent A4 if the source is tuned to 440 Hz.")
                 .font(.caption).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxHeight: .infinity)
         .disabled(mixer.bypass)
     }
 
@@ -146,12 +150,12 @@ struct ReferenceTuningControls: View {
         return Group {
             if selected {
                 Button { mixer.setPitch(target) } label: {
-                    Label(title, systemImage: "checkmark").frame(maxWidth: .infinity)
+                    Label(title, systemImage: "checkmark").frame(maxWidth: .infinity).padding(.vertical, compact ? 0 : 3)
                 }
                 .buttonStyle(.borderedProminent)
             } else {
                 Button { mixer.setPitch(target) } label: {
-                    Text(title).frame(maxWidth: .infinity)
+                    Text(title).frame(maxWidth: .infinity).padding(.vertical, compact ? 0 : 3)
                 }
                 .buttonStyle(.bordered)
             }
@@ -216,5 +220,61 @@ struct NativeAudioSlider: NSViewRepresentable {
             doubleValue = min(maxValue, max(minValue, minValue + next * step))
             sendAction(action, to: target)
         }
+    }
+}
+
+struct NumericControl: View {
+    let title: String
+    let value: Double
+    let limits: ClosedRange<Double>
+    let unit: String
+    var size: CGFloat = 18
+    let commit: (Double) -> Void
+    @State private var draft = ""
+    @State private var editing = false
+    @FocusState private var focused: Bool
+
+    private var number: Double? {
+        let cleaned = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "−", with: "-")
+        guard let parsed = Double(cleaned), limits.contains(parsed) else { return nil }
+        return parsed
+    }
+
+    var body: some View {
+        Button {
+            draft = value.formatted(.number.grouping(.never).precision(.fractionLength(0...2)))
+            editing = true
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(value, format: .number.precision(.fractionLength(unit == "BPM" ? 1 : 2)))
+                    .font(.system(size: size, weight: .semibold)).monospacedDigit()
+                Text(unit).foregroundStyle(.secondary)
+                Image(systemName: "pencil").font(.caption).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Edit \(title)")
+        .popover(isPresented: $editing) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(title).font(.headline)
+                TextField(unit, text: $draft).focused($focused).onSubmit(save)
+                Text("\(limits.lowerBound, specifier: "%.2f") – \(limits.upperBound, specifier: "%.2f") \(unit)")
+                    .font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Spacer()
+                    Button("Cancel") { editing = false }.keyboardShortcut(.cancelAction)
+                    Button("Set", action: save).keyboardShortcut(.defaultAction).disabled(number == nil)
+                }
+            }
+            .padding().frame(width: 240).onAppear { focused = true }
+        }
+    }
+
+    private func save() {
+        guard let number else { return }
+        commit(number)
+        editing = false
     }
 }

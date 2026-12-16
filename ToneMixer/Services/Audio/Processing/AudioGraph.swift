@@ -48,6 +48,7 @@ final class AudioGraph {
             band.bandwidth = 1 // octave
             band.bypass = false
         }
+        guard outputDevice != nil else { return }
         let envelope = SignalEnvelope(sampleRate: format.sampleRate)
         if #available(macOS 27, *) {
             try limiter.installAudioTap(onBus: 0, bufferSize: AVAudioFrameCount((format.sampleRate * 0.105).rounded(.up)), format: nil) { buffer, _ in
@@ -67,7 +68,7 @@ final class AudioGraph {
         let settings = value.validated()
         pitch.pitch = bypass ? 0 : Float(settings.pitch)
         pitch.rate = local && !bypass ? Float(settings.tempo) : 1
-        pitch.bypass = bypass || (abs(pitch.pitch) < 0.001 && abs(pitch.rate - 1) < 0.001)
+        pitch.bypass = bypass || (!local && abs(pitch.pitch) < 0.001 && abs(pitch.rate - 1) < 0.001)
         let gains = settings.effectiveGains
         for (index, band) in eq.bands.enumerated() { band.gain = gains[index] }
         let boost = max(0, gains.max() ?? 0)
@@ -76,6 +77,7 @@ final class AudioGraph {
         limiter.bypass = bypass || boost == 0
         eq.bypass = bypass || gains.allSatisfy { $0 == 0 }
     }
+    func setRate(_ rate: Double) { pitch.rate = Float(rate) }
     func start() throws { engine.prepare(); try engine.start() }
     func stop() {
         engine.stop()

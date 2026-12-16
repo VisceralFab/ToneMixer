@@ -11,7 +11,7 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 5. Set your physical output to built-in speakers or wired stereo headphones first, and use a low listening volume. Start a non-DRM test track in a browser or another local player. Select **Desktop** or a running app from the source popover, then click **Turn On** in the toolbar. Grant macOS System Audio Recording permission when prompted. If required, go to System Settings → Privacy & Security → Screen & System Audio Recording (the name may vary with macOS), enable ToneMixer, then quit/relaunch.
 6. Try −3 st, then 440 Hz, 432 Hz, and a sound profile. Check the waveform in Audio Source. Use **Turn Off** to restore original routing. If audio is silent or unstable, turn effects off and reopen the app.
 7. Optional local-file test: select **Source → Import Audio…**, choose an MP3/WAV/M4A you can lawfully use, and click Play. Tempo is available only in this mode.
-8. Widgets: after building/running the main app, right-click the desktop → **Edit Widgets** and search for **Pitch & Tuning** (medium) or **Mixer Presets** (small). Pitch and tuning actions open the mixer and adjust the current source; preset links select a built-in profile. Editing and saving profiles stays in the app window. Widgets do not start audio capture.
+8. Widgets: after building/running the main app, right-click the desktop → **Edit Widgets** and search for **Pitch & Tuning** (medium) or **Mixer Presets** (small or medium). Pitch and tuning actions open the mixer and adjust the current source; preset links select a built-in profile. Editing and saving profiles stays in the app window. Widgets do not start audio capture. The pitch display uses the shared App Group `8U8G9Z52A7.com.visceral.tm.shared` in both targets. WidgetKit controls refresh timing.
 
 ## What is implemented in source
 
@@ -24,10 +24,15 @@ ToneMixer explores real-time pitch shifting, reference tuning and perceptual EQ 
 | Sound Profiles | Built-in and named EQ presets, ten ±12 dB bands and intensity |
 | Profiles | Per-source settings stored locally using Codable and UserDefaults |
 | A/B bypass | Disable pitch and EQ while retaining routing and gain; Stop restores routing |
-| Local file | Native playback, pitch and independent tempo from 0.5× to 1.5× |
+| Local Files | Two decks with independent playback, waveform, pitch, tempo (0.5× to 2×) and a crossfader |
 | Main window | Resizable native SwiftUI mixer |
 | Menu bar | Compact panel with source, bypass, pitch, tuning and preset controls |
-| Widget | Native WidgetKit extension with a medium pitch/tuning widget and small preset selector |
+| Widget | Native WidgetKit extension with a medium pitch/tuning widget and small or medium preset selector |
 | Diagnostics | Actual captured peak, frame counters, underruns, sample rate, pitch unit latency |
 
 
+
+
+### Comparing two tracks
+
+Select **Local Files** and choose a file on each deck. Click or drag on a waveform to seek. Click BPM to set the playback speed, the key to correct original estimates, or the semitone value to enter a precise pitch. Swap exchanges the decks and mirrors the crossfader to preserve the audible balance. **Match BPM** adjusts that deck’s speed to the other track when the target is in range. Start the tracks manually to align the beats. Move the crossfader toward A or B to hear more of that track. Master pitch and EQ affect both decks. Instrument Focus emphasizes selected frequency bands and does not isolate stems.

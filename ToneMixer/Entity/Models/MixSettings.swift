@@ -1,6 +1,7 @@
 import Foundation
 
 struct MixSettings: Codable, Equatable, Sendable {
+    static let tempoLimits = 0.5...2.0
     var pitch: Double = 0
     var profile: SoundProfile = .original
     var intensity: Double = 1
@@ -15,7 +16,7 @@ struct MixSettings: Codable, Equatable, Sendable {
         var result = self
         result.pitch = PitchMath.clamp(pitch)
         result.intensity = intensity.isFinite ? min(1, max(0, intensity)) : 1
-        result.tempo = tempo.isFinite ? min(1.5, max(0.5, tempo)) : 1
+        result.tempo = tempo.isFinite ? min(Self.tempoLimits.upperBound, max(Self.tempoLimits.lowerBound, tempo)) : 1
         if let customGains {
             let limits = SoundProfile.gainLimits
             result.customGains = customGains.count == SoundProfile.frequencies.count
@@ -24,5 +25,13 @@ struct MixSettings: Codable, Equatable, Sendable {
         }
         if result.customGains == nil { result.savedProfileID = nil }
         return result
+    }
+}
+
+enum Crossfader {
+    static func snap(_ value: Double) -> Double {
+        let quarter = (value * 4).rounded() / 4
+        guard quarter > 0, quarter < 1, abs(value - quarter) <= 0.015 else { return value }
+        return quarter
     }
 }

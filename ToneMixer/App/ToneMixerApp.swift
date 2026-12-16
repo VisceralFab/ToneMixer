@@ -10,7 +10,7 @@ struct ToneMixerApp: App {
         WindowGroup("ToneMixer", id: "mixer") {
             MixerWindow()
                 .environment(mixer)
-                .frame(minWidth: 700, minHeight: 540)
+                .frame(minWidth: 860, minHeight: 620)
                 .onAppear {
                     mixer.startMonitoring()
                     appDelegate.onQuit = { mixer.stop() }
@@ -18,7 +18,8 @@ struct ToneMixerApp: App {
                 .onOpenURL { mixer.handle($0) }
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
-        .defaultSize(width: 940, height: 740)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 1060, height: 840)
         .handlesExternalEvents(matching: ["*"])
         .commands {
             CommandMenu("Audio") {

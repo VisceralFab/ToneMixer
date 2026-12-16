@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SoundProfileControls: View {
+    var faderHeight: CGFloat = 74
     @Environment(MixerManager.self) private var mixer
     @State private var showingSave = false
     @State private var profileName = ""
@@ -125,7 +126,7 @@ struct SoundProfileControls: View {
                 tickCount: 3,
                 vertical: true
             )
-            .frame(width: 25, height: 74)
+            .frame(width: 25, height: faderHeight)
             Text(SoundProfile.bandTitles[index]).font(.caption.monospacedDigit())
                 .accessibilityHidden(true)
         }

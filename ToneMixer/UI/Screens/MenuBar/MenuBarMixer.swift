@@ -4,20 +4,25 @@ struct MenuBarMixer: View {
     @Environment(MixerManager.self) private var mixer
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("ToneMixer").font(.headline)
                 Spacer()
                 MixerPowerButton()
                     .labelStyle(.iconOnly).modifier(GlassAction(prominent: mixer.isPowered))
             }
+            Divider()
             SourceSelector(compact: true)
+            if mixer.isLocal { LocalMixer(compact: true) }
             Toggle("Bypass effects", isOn: Binding(get: { mixer.bypass }, set: mixer.setBypass))
                 .toggleStyle(.switch)
-            MixerSection(title: "Pitch") {
-                VStack(spacing: 12) {
-                    PitchControls(compact: true)
-                    ReferenceTuningControls()
+            if !mixer.isLocal {
+                MixerSection(title: "Pitch") {
+                    VStack(spacing: 14) {
+                        PitchControls(compact: true)
+                        Divider()
+                        ReferenceTuningControls(compact: true).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             MixerSection(title: "Mixer preset") {
@@ -37,13 +42,15 @@ struct MenuBarMixer: View {
                         }
                     }
                 }
+                .labelsHidden()
                 .pickerStyle(.menu)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .disabled(mixer.bypass)
             }
         }
-        .padding(14)
-        .frame(width: 340)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .frame(width: 376)
     }
 
     private var profileSelection: String {

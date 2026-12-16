@@ -4,13 +4,12 @@ import UniformTypeIdentifiers
 struct SourceSelector: View {
     @Environment(MixerManager.self) private var mixer
     var compact = false
-    @State private var importing = false
     @State private var choosing = false
 
     var body: some View {
         HStack(spacing: 10) {
             SourceIcon(source: mixer.selectedSource ?? (mixer.isLocal ? .local : .desktop))
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(mixer.selectedName).font(.body.weight(.medium)).lineLimit(1)
                 if !compact {
                     Text(sourceDetail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -29,24 +28,18 @@ struct SourceSelector: View {
                 sourcePicker
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.audio], allowsMultipleSelection: false) { result in
-            switch result {
-            case .success(let urls): if let url = urls.first { mixer.chooseFile(url) }
-            case .failure(let error): mixer.showError(error.localizedDescription)
-            }
-        }
     }
 
     private var sourceDetail: String {
         if mixer.isDesktop { return "All compatible system audio" }
-        if mixer.isLocal { return mixer.localURL?.lastPathComponent ?? "Choose an audio file" }
+        if mixer.isLocal { return "Mix two tracks" }
         return "Audio from this app"
     }
 
     private var sourcePicker: some View {
         VStack(alignment: .leading, spacing: 8) {
             choice(.desktop, detail: "System audio")
-            if mixer.localURL != nil { choice(.local, detail: mixer.localURL?.lastPathComponent) }
+            choice(.local, detail: "Mix two tracks")
             Divider()
             Text("Running Applications").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             if let error = mixer.discoveryError {
@@ -56,18 +49,13 @@ struct SourceSelector: View {
                 Text("No running applications found.").font(.caption).foregroundStyle(.secondary)
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 5) {
                         ForEach(mixer.sources) { source in
                             choice(source, detail: source.active ? "Playing audio" : nil)
                         }
                     }
                 }
                 .frame(maxHeight: 240)
-            }
-            Divider()
-            Button("Import Audio…", systemImage: "folder") {
-                choosing = false
-                importing = true
             }
         }
         .padding(12)
@@ -82,7 +70,7 @@ struct SourceSelector: View {
         } label: {
             HStack(spacing: 8) {
                 SourceIcon(source: source)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(source.name).lineLimit(1)
                     if let detail { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 }
